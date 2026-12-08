@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cronograma Acadêmico • SENAI CETIQT</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  body { font-family: 'Inter', sans-serif; margin: 0; background: #f1f4f8; color: #2c3e50; }
+  header { background: #003366; color: white; padding: 20px; text-align: center; }
+  header h1 { margin: 0; font-weight: 600; letter-spacing: 1px; }
+  header span { font-size: 14px; opacity: 0.8; }
+  .container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+  .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+  label { font-weight: 600; font-size: 14px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; margin: 8px 0 15px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
+  .botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+  button { flex: 1; background: #ff6600; color: white; border: none; padding: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #e65c00; }
+  .btn-limpar { background: #7f8c8d; }
+  .btn-excel { background: #1d6f42; }
+  .btn-excel:hover { background: #155c36; }
+  .btn-voltar { background: #003366; }
+  .btn-voltar:hover { background: #00264d; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 25px; font-size: 14px; }
+  th { background: #003366; color: white; padding: 12px; }
+  td { padding: 10px; border-bottom: 1px solid #ddd; }
+  tr:nth-child(even) { background: #f9fbfd; }
+
+  @media (max-width: 768px) {
+    .container { padding: 10px; }
+    .card { padding: 15px; }
+    .botoes { flex-direction: column; }
+    table { font-size: 12px; }
+    th, td { padding: 8px; }
+    .tabela-container { overflow-x: auto; }
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SENAI CETIQT</h1>
+  <span>Processos Industriais Inteligentes (PII)</span>
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <label>Data de início do curso</label>
+    <input type="date" id="dataInicio" value="2026-06-29">
+
+    <label>Horas de estudo por semana</label>
+    <input type="number" id="horasSemanais" value="8" min="0.1" step="0.5">
+
+    <div class="botoes">
+      <button onclick="gerarCronograma()">Gerar Cronograma</button>
+      <button class="btn-limpar" onclick="limparTabela()">Limpar</button>
+      <button class="btn-excel" onclick="exportarExcel()">Exportar para Excel</button>
+      <button class="btn-voltar" onclick="voltarPagina()">Voltar à Página Inicial</button>
+    </div>
+
+    <div class="tabela-container">
+      <table id="tabela">
+        <thead>
+          <tr>
+            <th>Disciplina</th>
+            <th>Professor</th>
+            <th>Carga Horária</th>
+            <th>Período (dias)</th>
+            <th>Início</th>
+            <th>Término</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<footer style="text-align:center;margin-top:40px;font-size:13px;color:#555;">
+  Sistema de Planejamento Acadêmico • SENAI CETIQT <br>
+  Desenvolvido por <strong>Matheus Damica Rodrigues Conceição</strong>
+</footer>
+
+<script>
+
+// DISCIPLINAS DO CURSO PII - PROCESSOS INDUSTRIAIS INTELIGENTES
+// Estrutura: Professor, Disciplina, Total, Síncrona, Assíncrona
+
+const disciplinas = [
+  ["Jose Marcelo Palma", "Ambientação", 2, 2, 0],
+  ["Sérgio Baltar", "Desenvolvimento inteligente de produto", 18, 8, 10],
+  ["Luis Moura", "Produção 4.0", 16, 8, 8],
+  ["Vinicius Aguiar", "Arduíno e Robótica", 20, 8, 12],
+  ["Luis Moura", "Aplicações com Inteligência Artificial", 24, 8, 16],
+  ["Luis Moura", "IOE em processos produtivos", 24, 8, 16],
+  ["Carlos Navarro", "Fuzzy logic with engineering applications", 24, 8, 16],
+  ["Jose Marcelo Palma", "Aprendizagem Baseada em Projetos I", 8, 8, 0],
+  ["Aluisio Monteiro", "Ferramentas Lean", 20, 8, 12],
+  ["Aluisio Monteiro", "Otimização e melhoria de processos", 20, 8, 12],
+  ["Raphael Costa", "Modelagem e simulação de processos", 20, 8, 12],
+  ["Aluisio Monteiro", "Programação da produção (PCP)", 18, 8, 10],
+  ["Manuel Lemos", "SCM - Supply Chain Management", 18, 8, 10],
+  ["Jose Marcelo Palma", "Aprendizagem Baseada em Projetos II", 8, 8, 0],
+  ["Raphael Costa", "Análise de dados estatísticos", 24, 8, 16],
+  ["Walner Passos", "Business Intelligence e Analytics", 20, 8, 12],
+  ["Frederyck Teixeira", "VTE orçamentária", 20, 8, 12],
+  ["Diogo Mello", "Law Tech (Direito e a Tecnologia)", 20, 8, 12],
+  ["Luis Moura", "Revenue management", 20, 8, 12],
+  ["Jose Marcelo Palma", "Aprendizagem Baseada em Projetos III", 8, 8, 0],
+  ["Jose Marcelo Palma", "Projeto Final", 8, 8, 0]
+];
+
+function formatarData(data) {
+  return data.toLocaleDateString('pt-BR');
+}
+
+function gerarCronograma() {
+
+  const horasSemanais = parseFloat(
+    document.getElementById("horasSemanais").value
+  );
+
+  const dataInicioInput = document.getElementById("dataInicio").value;
+
+  if (!dataInicioInput) {
+    alert("Escolha a data de início!");
+    return;
+  }
+
+  if (!horasSemanais || horasSemanais <= 0) {
+    alert("Informe uma quantidade válida de horas semanais!");
+    return;
+  }
+
+  // Criação da data no horário local para evitar problemas de fuso horário
+  const [ano, mes, dia] = dataInicioInput.split("-").map(Number);
+
+  let dataAtual = new Date(ano, mes - 1, dia);
+
+  const tbody = document.querySelector("#tabela tbody");
+
+  tbody.innerHTML = "";
+
+  disciplinas.forEach(disc => {
+
+    const diasDuracao = Math.ceil(
+      (disc[2] / horasSemanais) * 7
+    );
+
+    const inicio = new Date(dataAtual);
+
+    const fim = new Date(dataAtual);
+
+    fim.setDate(fim.getDate() + diasDuracao);
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${disc[1]}</td>
+        <td>${disc[0]}</td>
+        <td>
+          ${disc[2]}h (Total) •
+          ${disc[3]}h (Síncrona) •
+          ${disc[4]}h (Assíncrona)
+        </td>
+        <td>${diasDuracao} dias</td>
+        <td>${formatarData(inicio)}</td>
+        <td>${formatarData(fim)}</td>
+      </tr>
+    `;
+
+    // INTERVALO DE 1 DIA ENTRE DISCIPLINAS
+    dataAtual = new Date(fim);
+
+    dataAtual.setDate(dataAtual.getDate() + 1);
+
+  });
+
+}
+
+function exportarExcel() {
+
+  const tabela = document.getElementById("tabela").outerHTML;
+
+  const blob = new Blob(
+    ['\ufeff', tabela],
+    { type: 'application/vnd.ms-excel' }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+
+  a.download = "cronograma_PII_SENAI_CETIQT.xls";
+
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+}
+
+function limparTabela() {
+
+  document.querySelector("#tabela tbody").innerHTML = "";
+
+  document.getElementById("dataInicio").value = "";
+
+}
+
+function voltarPagina() {
+
+  window.location.href =
+    "https://matheuscetiqt.github.io/Paginainicialcronogramadeaula/";
+
+}
+
+</script>
+
+</body>
+</html>
