@@ -398,34 +398,63 @@ function obterFeriadosExtras() {
   return feriados;
 }
 
+// ==========================================
+// IDENTIFICAR FERIADOS E DIAS DE EMENDA
+// ==========================================
+
+function obterDiasNaoLetivos(ano, feriadosExtras) {
+  const diasNaoLetivos = new Set();
+  const feriados = new Set();
+
+  // Considera anos anteriores e posteriores
+  for (let a = ano - 1; a <= ano + 1; a++) {
+    obterFeriados(a).forEach(data => feriados.add(data));
+  }
+
+  // Inclui feriados cadastrados manualmente
+  feriadosExtras.forEach(data => feriados.add(data));
+
+  feriados.forEach(data => {
+    diasNaoLetivos.add(data);
+
+    const [anoData, mesData, diaData] = data.split("-").map(Number);
+    const dataFeriado = criarData(anoData, mesData, diaData);
+    const diaSemana = dataFeriado.getDay();
+
+    // Feriado na terça-feira: emenda na segunda
+    if (diaSemana === 2) {
+      diasNaoLetivos.add(dataISO(adicionarDias(dataFeriado, -1)));
+    }
+
+    // Feriado na quinta-feira: emenda na sexta
+    if (diaSemana === 4) {
+      diasNaoLetivos.add(dataISO(adicionarDias(dataFeriado, 1)));
+    }
+  });
+
+  return diasNaoLetivos;
+}
 
 // ==========================================
 // VERIFICAÇÃO DE DIA ÚTIL
 // ==========================================
 
 function ehDiaUtil(data, feriadosExtras) {
-
   const diaSemana = data.getDay();
 
-  // Domingo = 0 / Sábado = 6
+  // Domingo e sábado não são dias úteis
   if (diaSemana === 0 || diaSemana === 6) {
     return false;
   }
 
-  const chave = dataISO(data);
+  const diasNaoLetivos = obterDiasNaoLetivos(
+    data.getFullYear(),
+    feriadosExtras
+  );
 
-  const feriadosAno = obterFeriados(data.getFullYear());
-
-  if (feriadosAno.has(chave)) {
-    return false;
-  }
-
-  if (feriadosExtras.has(chave)) {
-    return false;
-  }
-
-  return true;
+  return !diasNaoLetivos.has(dataISO(data));
 }
+
 
 
 // ==========================================
