@@ -534,7 +534,10 @@ function gerarCronograma() {
     const horasTotais = disc[2];
 
     // Quantidade de dias úteis necessários
-    const diasDuracao = Math.ceil(horasTotais / horasPorDia);
+// Ambientação terá duração fixa de 1 dia útil
+const diasDuracao = disc[1] === "Ambientação"
+  ? 1
+  : Math.ceil(horasTotais / horasPorDia);
 
     // Ajusta o início caso seja fim de semana ou feriado
     const inicio = proximoDiaUtil(dataAtual, feriadosExtras);
